@@ -1,0 +1,27 @@
+.python{--accent:#b0d7ff}
+.py-section{margin:28px 0 12px;scroll-margin-top:12px}
+.py-quiz{max-width:760px;padding-bottom:max(36px,env(safe-area-inset-bottom))}
+.py-top,.py-controls{display:flex;flex-wrap:wrap;align-items:end;gap:8px;margin-bottom:12px}
+.py-top{justify-content:space-between}
+.py-top h1{font-size:clamp(1.55rem,6vw,2.4rem);line-height:1.12;margin:5px 0 0}
+.py-controls label{font-size:.875rem;flex:1;display:grid;min-width:145px;gap:3px}
+.py-controls select{width:100%;min-height:44px;background:var(--card);border:1px solid var(--line);border-radius:8px;color:var(--text);padding:7px}
+.py-controls [aria-pressed=true]{color:var(--accent);border-color:var(--accent)}
+.py-panel h2{font-size:clamp(1.15rem,4.7vw,1.65rem);line-height:1.3;margin:6px 0}
+.py-panel .meter,.py-panel .mini{margin:0 0 7px}
+.py-code{max-width:100%;margin:8px 0 12px;padding:10px 12px;background:#111719;border:1px solid var(--line);border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:4;line-height:1.4;font-size:clamp(.85rem,3.8vw,1rem)}
+.py-code code,.py-options button{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+.py-options{display:grid;gap:6px}
+.py-options button{min-width:0;min-height:46px;justify-content:flex-start;text-align:left;overflow-wrap:anywhere;font-size:.95rem}
+.py-options button:disabled{opacity:1;cursor:default}
+.py-options [data-mark=right]{background:#2c482e;border-color:#b8eb94}
+.py-options [data-mark=wrong]{background:#512f2d;border-color:#ffae9f}
+.py-feedback{margin:8px 0 0;font-weight:650;overflow-wrap:anywhere}
+.py-feedback:empty{margin:0}
+.py-feedback[data-result=right]{color:#d3f98a}
+.py-feedback[data-result=wrong]{color:#ffc4b5}
+.py-note{border-left:3px solid var(--accent);padding:7px 10px;margin:6px 0 12px;overflow-wrap:anywhere}
+.py-note strong{color:var(--accent);font-size:.875rem}
+.py-note p{margin:2px 0 0}
+.py-next{width:100%;min-height:46px}
+@media(max-width:480px){.py-quiz .panel{padding:13px}.py-quiz .py-controls label{flex-basis:100%}}

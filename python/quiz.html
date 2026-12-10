@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101211"><title>Тренажёр ошибок Python · Практикум</title><link rel="stylesheet" href="../study.css"><link rel="stylesheet" href="python.css"></head>
+<body class="python"><header class="mast"><a class="logo" href="../">практикум<i>.</i></a><nav class="subjects" aria-label="Предметы"><a href="../ru/">Русский</a><a href="../math/">Математика</a><a href="../linux/">Linux</a><a href="./" aria-current="true">Python</a></nav></header>
+<main class="shell py-quiz">
+<div class="py-top"><div><div class="eyebrow">PYTHON · ОШИБКИ</div><h1 id="mode-title">Метро-режим</h1></div><a class="small" href="./">Все режимы</a></div>
+<div class="py-controls"><label>Тема<select id="topic"><option value="all">Все темы</option><option value="syntax">Синтаксис и отступы</option><option value="values">Имена, типы и значения</option><option value="collections">Списки и словари</option><option value="runtime">Другие исключения</option></select></label><button class="small" type="button" id="mistakes" aria-pressed="false">Мои ошибки</button><a class="small" id="theory" href="theory.html">К теории</a></div>
+<section class="panel py-panel" aria-label="Тренажёр"><p id="meter" class="meter"></p>
+<div id="question"><h2 id="prompt" tabindex="-1">Какую ошибку покажет Python?</h2>
+<p class="mini">Выбери самое точное название.</p><pre class="py-code"><code id="snippet"></code></pre>
+<div class="py-options" id="options"></div>
+<div role="status" aria-atomic="true"><p class="py-feedback" id="feedback"></p><div id="note" class="py-note" hidden><strong>Как это работает</strong><p id="why"></p></div></div>
+<button type="button" class="btn primary py-next" id="next" hidden>Следующее задание</button></div>
+<div id="summary" hidden><h2 id="summary-title" tabindex="-1"></h2><p id="summary-text"></p><div class="actions"><button type="button" class="btn primary" id="restart">Играть снова</button><button type="button" class="btn" id="review">Повторить ошибки</button></div></div>
+<noscript><p>Для интерактивного теста нужно включить JavaScript. <a href="theory.html">Теория доступна и без него</a>.</p></noscript></section>
+<p class="mini">Примеры учебные. Сайт не запускает код.</p></main>
+<script src="bank.js" defer></script><script src="quiz.js" defer></script></body></html>

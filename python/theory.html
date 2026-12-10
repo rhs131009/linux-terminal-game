@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101211"><title>Теория ошибок Python · Практикум</title><link rel="stylesheet" href="../study.css"><link rel="stylesheet" href="python.css"></head>
+<body class="python"><header class="mast"><a class="logo" href="../">практикум<i>.</i></a><nav class="subjects" aria-label="Предметы"><a href="../ru/">Русский</a><a href="../math/">Математика</a><a href="../linux/">Linux</a><a href="./" aria-current="true">Python</a></nav></header>
+<main class="shell">
+<div class="hero"><div class="eyebrow">PYTHON · ТЕОРИЯ</div><h1>Как читать ошибки</h1><p>Одни ошибки мешают Python разобрать код, другие появляются, когда он выполняет программу.</p></div>
+<nav class="tabs" aria-label="Вид занятия"><a href="theory.html" aria-current="page">Теория</a><a href="./">Практика</a></nav>
+<section class="panel"><h2>Смотри на последнюю строку</h2><pre class="py-code"><code>ValueError: invalid literal for int() with base 10: 'три'</code></pre><p>До двоеточия стоит название ошибки, после него — что именно не получилось. Затем посмотри на строки выше: они показывают место в коде. Стрелка у <code>SyntaxError</code> отмечает место, где Python заметил ошибку, а не обязательно место, где её нужно исправить.</p></section>
+<section class="py-section" id="syntax"><h2>Синтаксис и отступы</h2><div class="grid"><article class="tile"><h3><code>SyntaxError</code></h3><pre class="py-code"><code>if ready
+    print("Старт")</code></pre><p>Python не может разобрать запись. Здесь после условия не хватает двоеточия.</p></article>
+<article class="tile"><h3><code>IndentationError</code></h3><pre class="py-code"><code>if True:
+print("Старт")</code></pre><p>Ошибка структуры отступов: строка внутри if должна быть сдвинута вправо. Это частный случай SyntaxError.</p></article></div><p><a class="btn" href="quiz.html?topic=syntax">Потренировать тему</a></p></section>
+<section class="py-section" id="values"><h2>Имена, типы и значения</h2><div class="grid"><article class="tile"><h3><code>NameError</code></h3><pre class="py-code"><code>print(total)</code></pre><p>Имя не найдено. Проверь, что переменная создана раньше, и совпадают написание и регистр.</p></article>
+<article class="tile"><h3><code>TypeError</code></h3><pre class="py-code"><code>"5" + 2</code></pre><p>Операция не подходит для такого типа данных. Строка и число не складываются напрямую.</p></article>
+<article class="tile"><h3><code>ValueError</code></h3><pre class="py-code"><code>int("три")</code></pre><p>Сам тип аргумента подходит, но конкретное значение нет. int принимает строку с целым числом, например «3».</p></article></div><p><a class="btn" href="quiz.html?topic=values">Потренировать тему</a></p></section>
+<section class="py-section" id="collections"><h2>Списки и словари</h2><div class="grid"><article class="tile"><h3><code>IndexError</code></h3><pre class="py-code"><code>[10, 20][2]</code></pre><p>Индекс выходит за границы. В списке из двух элементов есть индексы 0 и 1.</p></article>
+<article class="tile"><h3><code>KeyError</code></h3><pre class="py-code"><code>{"name": "Ира"}["age"]</code></pre><p>В словаре нет запрошенного ключа. Для необязательного ключа можно использовать .get().</p></article></div><p><a class="btn" href="quiz.html?topic=collections">Потренировать тему</a></p></section>
+<section class="py-section" id="runtime"><h2>Другие исключения</h2><div class="grid"><article class="tile"><h3><code>ZeroDivisionError</code></h3><pre class="py-code"><code>10 / 0</code></pre><p>Делитель равен нулю. Это касается и //, и остатка %.</p></article>
+<article class="tile"><h3><code>AttributeError</code></h3><pre class="py-code"><code>"чай".append("!")</code></pre><p>У объекта нет такого поля или метода. append есть у списка, но не у строки.</p></article>
+<article class="tile"><h3><code>ModuleNotFoundError</code></h3><pre class="py-code"><code>import metro_demo_missing_xyz</code></pre><p>Python не нашёл модуль. Проверь название и окружение.</p></article>
+<article class="tile"><h3><code>ImportError</code></h3><pre class="py-code"><code>from math import metro_demo_missing_xyz</code></pre><p>Модуль может существовать, но запрошенное имя не удаётся импортировать. ModuleNotFoundError — более конкретный вид ImportError.</p></article>
+<article class="tile"><h3><code>FileNotFoundError</code></h3><pre class="py-code"><code>open("план.txt", "r")  # файла нет</code></pre><p>Не найден файл или другой компонент пути. Проверь путь и рабочую папку.</p></article>
+<article class="tile"><h3><code>RecursionError</code></h3><pre class="py-code"><code>def repeat():
+    repeat()
+repeat()</code></pre><p>Слишком много вложенных вызовов. Здесь функция не знает, когда остановиться.</p></article>
+<article class="tile"><h3><code>UnboundLocalError</code></h3><pre class="py-code"><code>def show():
+    print(score)
+    score = 1
+show()</code></pre><p>Локальную переменную прочитали до присваивания. Это частный случай NameError.</p></article>
+<article class="tile"><h3><code>AssertionError</code></h3><pre class="py-code"><code>assert 3 &gt;= 5</code></pre><p>Условие assert оказалось ложным при обычном запуске Python.</p></article></div><p><a class="btn" href="quiz.html?topic=runtime">Потренировать тему</a></p></section>
+<footer><a href="https://docs.python.org/3/tutorial/errors.html">Руководство Python об ошибках</a> · <a href="https://docs.python.org/3/library/exceptions.html">Справочник исключений</a></footer>
+</main>
+</body></html>
