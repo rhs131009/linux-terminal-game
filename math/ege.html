@@ -1,0 +1,182 @@
+
+<!doctype html><html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101211">
+<title>Математика ЕГЭ по номерам · Практикум</title><link rel="stylesheet" href="../study.css">
+<style>
+.math-game {max-width:760px;margin:0 auto}
+.math-game .hero h1{font-size:clamp(2rem,7vw,3.8rem)}
+.math-game .filters button{min-height:44px}
+.math-game .question{font-size:clamp(1.25rem,5vw,1.9rem);line-height:1.28;overflow-wrap:anywhere}
+.math-game .choices button{min-height:54px}
+.math-game .feedback:not(:empty){border-left:3px solid var(--accent);padding-left:10px}
+.math-game .help{margin:0 0 14px}
+.math-game summary{cursor:pointer;color:var(--accent);padding:4px 0}
+.math-game #m-next{width:100%;margin-top:4px}
+.math-game .tip{margin-top:12px}
+.math-game .tip p{margin:5px 0}
+</style></head>
+<body class="math"><header class="mast"><a class="logo" href="../">практикум<i>.</i></a><nav class="subjects" aria-label="Предметы"><a href="../ru/">Русский</a><a href="./" aria-current="true">Математика</a><a href="../linux/">Linux</a><a href="../python/">Python</a></nav></header>
+<main class="shell math-game">
+<div class="hero"><div class="eyebrow">ПРОФИЛЬНАЯ МАТЕМАТИКА · ЕГЭ</div><h1>Математика по номерам</h1><p>До 8 коротких ходов за раунд. Выбери ответ касанием, прочитай разбор и попробуй собрать серию без ошибок.</p></div>
+<nav class="tabs" aria-label="Разделы математики"><a href="./">Все темы</a><a href="game/#circle">Тригонометрический круг</a><a href="ege.html" aria-current="page">По номерам</a></nav>
+<section aria-label="Тренировка">
+<div class="filters" role="group" aria-label="Выбери номер">
+<button type="button" data-mode="all">Вперемешку</button>
+<button type="button" data-mode="4" aria-label="Номер 4: простая вероятность">№ 4</button>
+<button type="button" data-mode="5" aria-label="Номер 5: несколько событий">№ 5</button>
+<button type="button" data-mode="6" aria-label="Номер 6: уравнения">№ 6</button>
+<button type="button" data-mode="7" aria-label="Номер 7: вычисления">№ 7</button>
+<button type="button" data-mode="9" aria-label="Номер 9: формулы">№ 9</button>
+<button type="button" data-mode="errors" id="m-errors">Ошибки: 0</button>
+</div>
+<section class="panel" aria-label="Текущий ход">
+<div class="meter" id="m-meter"></div>
+<p class="mini" id="m-topic"></p>
+<h2 class="question" id="m-question" tabindex="-1"></h2>
+<details class="help" id="m-hint" hidden><summary>Подсказка</summary><p id="m-hint-text"></p></details>
+<div class="choices" id="m-choices"></div>
+<p class="feedback" id="m-feedback" role="status" aria-atomic="true"></p>
+<button type="button" class="btn primary" id="m-next" hidden>Следующий ход</button>
+<button type="button" class="btn primary" id="m-replay" hidden>Новый раунд</button>
+<noscript>Для тренажёра нужен JavaScript. Можно открыть <a href="theory.html">теорию</a>.</noscript>
+</section>
+<aside class="note tip"><h2>Правило на одну карточку</h2><p id="m-rules"></p></aside>
+</section>
+<footer>Это тренировка отдельных навыков, не полный вариант ЕГЭ. Ошибки сохраняются в этом браузере. <a href="https://fipi.ru/ege/demoversii-specifikacii-kodifikatory">Материалы ФИПИ</a></footer>
+</main><script>
+const topics = {
+  4: ["Один случайный выбор", "Вероятность = число подходящих исходов / число всех равновозможных исходов."],
+  5: ["Вероятность: несколько событий", "Для независимых событий вероятности перемножают. Для «хотя бы одного» удобно посчитать противоположное событие."],
+  6: ["Уравнения", "Упрости обе части и проверь ограничения. Если после преобразования получился кандидат, подставь его в исходное уравнение."],
+  7: ["Вычисления и преобразования", "Упрощай выражение до вычисления: ищи общие основания, формулу разности квадратов или стандартный угол."],
+  9: ["Расчёты по формуле", "Подставь известные значения, вырази нужную величину и не забудь перевести единицы."]
+};
+const bank = [];
+const num = n => String(Number(n.toFixed(5))).replace("-", "−").replace(".", ",");
+function put(n, q, correct, wrong, hint, why) {
+  const values = [correct, ...wrong].map(x => typeof x === "number" ? num(x) : x);
+  if (new Set(values).size !== 4) throw Error("Duplicate choice: " + q);
+  bank.push({id:n + "-" + (bank.filter(x => x.n === n).length+1), n, q, values, hint, why});
+}
+[1,2,3,4,6,7,8,9].forEach(k => {
+  put(4, "Из 10 карточек " + k + " зелёных. Какова вероятность вытащить зелёную?", k/10,
+    [(10-k)/10, k/100, k], "Сосчитай благоприятные исходы.", k + " подходящих карточек из 10: " + k + "/10 = " + num(k/10) + ".");
+});
+[[3,12],[4,20],[8,20],[15,20],[6,24],[4,16],[9,12],[18,30]].forEach(([k,t]) => {
+  put(4, "Из " + t + " участников " + k + " уже выступили. Наугад выбирают участника. Какова вероятность, что он ещё не выступал?", (t-k)/t,
+    [k/t, (t-k)/(t*10), 1], "Подходят те, кто ещё не выступал.", "Таких " + (t-k) + " из " + t + ": " + (t-k) + "/" + t + " = " + num((t-k)/t) + ".");
+});
+[[.2,.3],[.4,.5],[.6,.5],[.8,.4],[.7,.3],[.2,.8],[.9,.8],[.4,.7]].forEach(([a,b]) => {
+  put(5, "Вероятности попадания двух независимых бросков: " + num(a) + " и " + num(b) + ". Какова вероятность двух попаданий?",a*b,
+    [a, b, (1-a)*(1-b)].map((x,i)=>Math.abs(x-a*b)<.00001 || (i===2 && (Math.abs(x-a)<.00001||Math.abs(x-b)<.00001)) ? (a+b)/2 : x),
+    "Нужны попадание первым и попадание вторым.", "Для независимых событий «и» означает произведение: " + num(a) + " × " + num(b) + " = " + num(a*b) + ".");
+});
+[.1,.2,.3,.4,.5,.6,.7,.8].forEach(p => {
+  put(5, "Вероятность ливня в каждый из двух дней " + num(p) + ". События независимы. Какова вероятность хотя бы одного ливня?", 1-(1-p)**2,
+    [p, (1-p)**2, p*p].concat([1,0]).filter((x,i,a)=>Math.abs(x-(1-(1-p)**2))>1e-8 && a.findIndex(y=>Math.abs(x-y)<1e-8)===i).slice(0,3), "Сначала найди вероятность двух дней без ливня.", "Без ливня оба дня: (1 − " + num(p) + ")² = " + num((1-p)**2) + ". Искомая вероятность: 1 − " + num((1-p)**2) + " = " + num(1-(1-p)**2) + ".");
+});
+[[2,4,3],[3,3,2],[5,2,1],[2,5,4],[4,2,2],[3,4,1]].forEach(([a,k,b]) => {
+  put(6, a + "^(x + " + b + ") = " + a**k + ". Найди x.", k-b, [k,k+b,k-b-1],
+    "Запиши справа степень того же основания.", a**k + " = " + a + "^" + k + ", поэтому x + " + b + " = " + k + ". Значит, x = " + (k-b) + ".");
+});
+[[2,3,3],[3,2,1],[5,2,4],[4,2,3],[2,4,5]].forEach(([a,k,b]) => {
+  put(6, "log" + ["","₁","₂","₃","₄","₅"][a] + "(x + " + b + ") = " + k + ". Найди x.", a**k-b, [a**k,a**k+b,k-b],
+    "Логарифм равен показателю степени.", "x + " + b + " = " + a + "^" + k + " = " + a**k + ". Получаем x = " + (a**k-b) + "; аргумент положителен.");
+});
+[[2,4,3],[3,3,2],[2,5,4],[4,3,2],[3,4,5]].forEach(([a,k,b]) => {
+  put(6, "√(" + a + "x + " + b + ") = " + k + ". Найди x.",(k*k-b)/a,[k*k-b,(k*k+b)/a,k],
+    "Возведи обе части в квадрат, затем проверь результат.", a + "x + " + b + " = " + k*k + "; x = " + num((k*k-b)/a) + ". Под корнем получится " + k*k + ", а корень из него — " + k + ".");
+});
+[[2,5,3],[3,4,2],[5,4,2],[2,6,4],[4,4,3],[2,7,4]].forEach(([a,p,q]) => {
+  put(7, a + "^" + p + " / " + a + "^" + q + " = ?", a**(p-q), [p-q,a**(p-q+1),a**(p+q)],
+    "При делении степеней с одинаковым основанием показатели вычитают.",
+    a + "^" + p + " / " + a + "^" + q + " = " + a + "^(" + p + " − " + q + ") = " + a**(p-q) + ".");
+});
+[[12,8],[14,6],[17,3],[21,9],[19,5]].forEach(([a,b]) => {
+  put(7, "(" + a + "² − " + b + "²) / " + (a-b) + " = ?",a+b,[a-b, a*a-b*b, a+b+1],
+    "В числителе разность квадратов.", "(" + a + " − " + b + ")(" + a + " + " + b + ") / " + (a-b) + " = " + (a+b) + ".");
+});
+[[120,"sin","√3/2","Sin 120° = sin 60°: II четверть, синус положительный."],[150,"cos","−√3/2","Cos 150° = −cos 30°: II четверть, косинус отрицательный."],[210,"sin","−1/2","210° = 180° + 30°: III четверть, синус отрицательный."],[300,"cos","1/2","300° = 360° − 60°: IV четверть, косинус положительный."],[240,"cos","−1/2","240° = 180° + 60°: III четверть, косинус отрицательный."]].forEach(([a,f,v,w]) => {
+  put(7, f + " " + a + "° = ?",v,["1/2","−1/2","√3/2","−√3/2"].filter(x=>x!==v),
+  "Определи четверть, знак и острый угол до горизонтальной оси.",w);
+});
+[[60,30],[80,15],[90,20],[54,40],[72,45],[100,6],[48,75],[66,10]].forEach(([v,m])=>{
+  const s=v*m/60;
+  put(9,"Путь s = vt. Скорость " + v + " км/ч, время " + m + " мин. Найди путь в километрах.", s,[v*m,v/m,s+1],
+    "Скорость дана в км/ч: переведи минуты в часы.", "t = " + m + "/60 часа. s = " + v + " × " + m + "/60 = " + num(s) + " км.");
+});
+[[3,2],[4,3],[5,4],[6,2],[4,5],[2,7],[3,6],[5,2]].forEach(([r,i])=>{
+  put(9,"Мощность P = I²R. Сопротивление " + r + " Ом, ток " + i + " А. Найди мощность в ваттах.",i*i*r,[i*r,i*i+r,i*r*r],
+    "Сначала возведи в квадрат силу тока I, а не сопротивление R.", "P = " + i + "² × " + r + " = " + i*i*r + " Вт.");
+});
+const $ = id => document.getElementById(id);
+const shuffled = list => {
+  const out = [...list];
+  for (let i=out.length-1;i>0;i--) {
+    const j = Math.floor(Math.random()*(i+1));
+    [out[i],out[j]] = [out[j],out[i]];
+  }
+  return out;
+};
+const key = "practicum.math.ege.v1";
+let saved;
+try { saved=JSON.parse(localStorage.getItem(key)); } catch {}
+const ids=new Set(bank.map(x=>x.id));
+let mistakes=new Set(Array.isArray(saved?.mistakes) ? saved.mistakes.filter(x=>ids.has(x)) : []);
+let mode=Object.hasOwn(topics,location.hash.slice(1)) ? location.hash.slice(1) : "all";
+let queue=[], i=0, right=0, streak=0, answered=false;
+function persist() {
+  try { localStorage.setItem(key,JSON.stringify({mistakes:[...mistakes]})); } catch {}
+}
+function start() {
+  queue=shuffled(bank.filter(x=>mode==="all" || (mode==="errors" ? mistakes.has(x.id) : String(x.n)===mode))).slice(0,8);
+  i=0; right=0; streak=0; render();
+}
+function render() {
+  const q=queue[i]; answered=false;
+  $("m-choices").replaceChildren(); $("m-feedback").textContent="";
+  $("m-next").hidden=true; $("m-replay").hidden=Boolean(q) || !queue.length;
+  $("m-hint").hidden=!q; $("m-hint").open=false;
+  $("m-meter").textContent=q ? "Ход " + (i+1) + " из " + queue.length + " · верно " + right + " · серия " + streak : "";
+  $("m-topic").textContent=q ? "№ " + q.n + " · " + topics[q.n][0] : "";
+  $("m-question").textContent=q ? q.q : queue.length ? "Раунд закончен: " + right + " из " + queue.length : "Ошибок для повтора пока нет";
+  $("m-hint-text").textContent=q ? q.hint : "";
+  $("m-rules").textContent=topics[mode]?.[1] ?? "Короткие авторские задачи. В ЕГЭ обычно нужно вписать ответ самостоятельно.";
+  $("m-errors").textContent="Ошибки: "+mistakes.size;
+  if (!q) {
+    $("m-feedback").textContent=queue.length ? "Выбери другую тему, повтори раунд или разберись с ошибками." : "Выбери номер или смешанный раунд, чтобы начать.";
+    return;
+  }
+  let buttons=[];
+  for (const value of shuffled(q.values)) {
+    const b=document.createElement("button");
+    b.type="button"; b.className="btn"; b.textContent=value;
+    b.addEventListener("click", () => {
+      if (answered) return;
+      answered=true;
+      const ok=value===q.values[0];
+      if (ok) { right++; streak++; mistakes.delete(q.id); }
+      else { streak=0; mistakes.add(q.id); b.dataset.mark="wrong"; }
+      for(const a of buttons){if (a.textContent===q.values[0]) a.dataset.mark="right"; a.setAttribute("aria-disabled","true");}
+      persist();
+      $("m-errors").textContent="Ошибки: "+mistakes.size;
+      $("m-meter").textContent="Ход " + (i+1) + " из " + queue.length + " · верно " + right + " · серия " + streak;
+      $("m-feedback").textContent=(ok ? "Верно. " : "Ответ: " + q.values[0] + ". ") + q.why;
+      $("m-next").textContent=i+1===queue.length ? "Итог раунда" : "Следующий ход";
+      $("m-next").hidden=false;
+    });
+    buttons.push(b);
+    $("m-choices").append(b);
+  }
+}
+function select(newMode,{writeHash=true}={}) {
+  mode=newMode;
+  if(writeHash) history.replaceState(null,"",mode==="all" ? location.pathname+location.search : "#"+mode);
+  for(const button of document.querySelectorAll("[data-mode]")) button.setAttribute("aria-pressed",String(button.dataset.mode===mode));
+  start();
+}
+for(const button of document.querySelectorAll("[data-mode]")) button.addEventListener("click",()=>select(button.dataset.mode));
+$("m-next").addEventListener("click",()=>{ if(!answered)return; ++i; render(); $("m-question").focus(); });
+$("m-replay").addEventListener("click",()=>{ start(); $("m-question").focus(); });
+select(location.hash==="#errors" ? "errors" : mode,{writeHash:false});
+</script></body></html>
