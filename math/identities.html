@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101211">
+<title>Тригонометрические формулы · Практикум</title><link rel="stylesheet" href="../study.css">
+<style>
+.trig{max-width:760px}.trig .hero h1{font-size:clamp(2rem,7vw,3.8rem)}.trig .hero p{max-width:50ch}
+.trig .modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-bottom:12px}
+.trig .modes button{min-width:0;min-height:44px;padding:7px 8px;line-height:1.25}
+.trig .choices button{min-height:52px;line-height:1.25;min-width:0;overflow-wrap:anywhere;padding:10px 7px}
+.trig .choices button[aria-disabled=true]{cursor:default}
+.trig .question{font-size:clamp(1.3rem,5vw,2rem);line-height:1.35;overflow-wrap:anywhere}
+.trig .feedback:empty{display:none}.trig .feedback:not(:empty){border-left:3px solid var(--accent);padding-left:10px}
+.trig #next{width:100%}.trig .formula-line{display:block;color:var(--text);font-weight:730}
+.trig #rules{margin-top:16px}.trig #rules summary{cursor:pointer;color:var(--accent);min-height:44px;display:list-item;padding:8px 0}
+@media(min-width:640px){.trig .modes{grid-template-columns:repeat(5,minmax(0,1fr))}}
+</style></head>
+<body class="math"><header class="mast"><a class="logo" href="../">практикум<i>.</i></a><nav class="subjects" aria-label="Предметы"><a href="../ru/">Русский</a><a href="./" aria-current="true">Математика</a><a href="../linux/">Linux</a><a href="../python/">Python</a></nav></header>
+<main class="shell trig">
+<div class="hero"><div class="eyebrow">МАТЕМАТИКА · ТРИГОНОМЕТРИЯ</div><h1>Формулы на автомате</h1><p>Дополни равенство, посчитай в уме или поймай деление на ноль. Шесть карточек за раунд, ответ одним касанием.</p></div>
+<nav class="tabs" aria-label="Разделы математики"><a href="./">Все темы</a><a href="game/#circle">Круг</a><a href="ege.html">ЕГЭ по номерам</a></nav>
+<div class="filters modes" role="group" aria-label="Режим тренировки">
+<button type="button" data-mode="mix" aria-pressed="true">Вперемешку</button>
+<button type="button" data-mode="formula" aria-pressed="false">Формулы</button>
+<button type="button" data-mode="value" aria-pressed="false">В уме</button>
+<button type="button" data-mode="domain" aria-pressed="false">Деление на ноль</button>
+<button type="button" data-mode="errors" aria-pressed="false" id="errors">Мои ошибки</button>
+</div>
+<section class="panel" aria-label="Раунд">
+<div class="meter" id="meter"></div>
+<div id="round"><h2 class="question" id="prompt" tabindex="-1"></h2>
+<div class="choices" id="choices"></div>
+<p class="feedback" id="feedback" aria-live="polite" aria-atomic="true"></p>
+<button type="button" class="btn primary" id="next" hidden>Дальше</button></div>
+<div id="finish" hidden><h2 class="question" id="result" tabindex="-1"></h2><p id="finaltext"></p>
+<div class="actions"><button type="button" class="btn primary" id="again">Новый раунд</button><button type="button" class="btn" id="retry">Повторить ошибки</button></div></div>
+<noscript><p>Для игры включи JavaScript. Формулы ниже доступны без него.</p></noscript></section>
+<details class="note" id="rules"><summary>Шпаргалка: все формулы с фото</summary><ul>
+<li><span class="formula-line">sin² α + cos² α = 1</span>Для любого угла.</li>
+<li><span class="formula-line">tg α = sin α / cos α</span>Только если cos α ≠ 0.</li>
+<li><span class="formula-line">ctg α = cos α / sin α</span>Только если sin α ≠ 0.</li>
+<li><span class="formula-line">tg α = 1 / ctg α, &nbsp; ctg α = 1 / tg α</span>Когда sin α и cos α оба не ноль.</li>
+<li><span class="formula-line">1 + tg² α = 1 / cos² α</span>Разделили sin² α + cos² α = 1 на cos² α (cos α ≠ 0).</li>
+<li><span class="formula-line">1 + ctg² α = 1 / sin² α</span>Разделили то же равенство на sin² α (sin α ≠ 0).</li>
+<li><span class="formula-line">tg α · ctg α = 1</span>Когда оба выражения определены. Например, при 0° произведения нет, хотя tg 0° = 0.</li>
+</ul></details>
+<footer>Ошибки и лучшая серия сохраняются в этом браузере. Без аккаунта.</footer></main>
+<script>
+"use strict";
+const bank=[];
+const add=(mode,q,choices,why)=>{if(choices.length!==4||new Set(choices).size!==4)throw Error(q);bank.push({id:mode+"-"+(1+bank.filter(x=>x.mode===mode).length),mode,q,choices,why});};
+const f=(q,a,why)=>add("formula",q,a,why);
+const v=(q,a,why)=>add("value",q,a,why);
+const d=(q,a,why)=>add("domain",q,a,why);
+f("sin² α + cos² α = ?",["1","0","2","sin α + cos α"],"На единичном круге квадрат расстояния до центра равен 1: x² + y² = 1.");
+f("cos² α = ?",["1 − sin² α","1 + sin² α","sin² α − 1","1 / sin² α"],"Вычти sin² α из обеих частей равенства sin² α + cos² α = 1.");
+f("sin² α = ?",["1 − cos² α","1 + cos² α","cos² α − 1","1 / cos² α"],"Вычти cos² α из обеих частей основного тождества.");
+f("tg α = ? Если cos α ≠ 0.",["sin α / cos α","cos α / sin α","sin α · cos α","sin α − cos α"],"Тангенс — синус, делённый на косинус.");
+f("ctg α = ? Если sin α ≠ 0.",["cos α / sin α","sin α / cos α","sin α · cos α","cos α − sin α"],"Котангенс — косинус, делённый на синус.");
+f("Если tg α и ctg α определены: tg α · ctg α = ?",["1","0","2","sin² α"],"Перемножь sin α / cos α и cos α / sin α: ненулевые множители сократятся.");
+f("Если обе функции определены: 1 / tg α = ?",["ctg α","tg α","sin α","cos α"],"Обратная дробь к sin α / cos α — cos α / sin α, то есть котангенс.");
+f("Если обе функции определены: 1 / ctg α = ?",["tg α","ctg α","sin α","cos α"],"Обратная дробь к cos α / sin α — sin α / cos α, то есть тангенс.");
+f("1 + tg² α = ? Если cos α ≠ 0.",["1 / cos² α","1 / sin² α","cos² α","sin² α"],"Раздели sin² α + cos² α = 1 на cos² α: получишь tg² α + 1 = 1 / cos² α.");
+f("1 + ctg² α = ? Если sin α ≠ 0.",["1 / sin² α","1 / cos² α","sin² α","cos² α"],"Раздели sin² α + cos² α = 1 на sin² α: получишь 1 + ctg² α = 1 / sin² α.");
+f("На что делим sin² α + cos² α = 1, чтобы получить формулу с tg² α?",["На cos² α","На sin² α","На cos α","На tg α"],"Именно sin² α / cos² α равно tg² α, если косинус не ноль.");
+f("На что делим sin² α + cos² α = 1, чтобы получить формулу с ctg² α?",["На sin² α","На cos² α","На sin α","На ctg α"],"Именно cos² α / sin² α равно ctg² α, если синус не ноль.");
+const fmt=x=>String(x).replace("-", "−");
+const rational=(a,b)=>a===b?"1":a===-b?"−1":b===1?fmt(a):b===-1?fmt(-a):fmt(b<0?-a:a)+"/"+Math.abs(b);
+for(const [x,y,z] of [[3,4,5],[5,12,13],[8,15,17],[7,24,25]]){
+ v("sin α = "+x+"/"+z+", cos α = "+y+"/"+z+". Чему равен tg α?",[rational(x,y),rational(y,x),rational(x,z),rational(y,z)],"Раздели синус на косинус: общий знаменатель "+z+" сокращается.");
+ v("sin α = "+x+"/"+z+", cos α = "+y+"/"+z+". Чему равен ctg α?",[rational(y,x),rational(x,y),rational(x,z),rational(y,z)],"Раздели косинус на синус: остаётся "+y+"/"+x+".");
+}
+for(const k of [2,3]){
+ v("tg α = "+k+". Чему равняется 1 / cos² α?",[fmt(1+k*k),fmt(k*k),fmt(k+1),fmt(k)],"1 / cos² α = 1 + tg² α = 1 + "+k*k+" = "+(1+k*k)+".");
+ v("ctg α = "+k+". Чему равняется 1 / sin² α?",[fmt(1+k*k),fmt(k*k),fmt(k+1),fmt(k)],"1 / sin² α = 1 + ctg² α = 1 + "+k*k+" = "+(1+k*k)+".");
+}
+v("sin² α = 1/4. Найди cos² α.",["3/4","1/4","1/2","5/4"],"cos² α = 1 − sin² α = 1 − 1/4 = 3/4.");
+v("cos α = −1/2. Найди sin² α.",["3/4","1/4","1/2","5/4"],"cos² α = 1/4: минус исчезает при возведении в квадрат. Тогда sin² α = 3/4.");
+v("tg α = −2. Найди ctg α.",["−1/2","1/2","−2","2"],"Обе функции определены, поэтому ctg α = 1 / (−2) = −1/2.");
+v("ctg α = 1/3. Найди tg α.",["3","1/3","−3","1/9"],"tg α — обратное число к ctg α: 1 / (1/3) = 3.");
+d("Что верно при α = 0°?",["tg α = 0, ctg α не определён","ctg α = 0, tg α не определён","Обе функции равны 0","Обе функции равны 1"],"sin 0° = 0, cos 0° = 1. Тангенс равен 0/1, а для котангенса получилось бы 1/0.");
+d("Что верно при α = 90°?",["ctg α = 0, tg α не определён","tg α = 0, ctg α не определён","Обе функции равны 0","Обе функции равны 1"],"cos 90° = 0, sin 90° = 1. Котангенс равен 0/1, а для тангенса получилось бы 1/0.");
+d("Когда tg α · ctg α = 1?",["Когда sin α ≠ 0 и cos α ≠ 0","Достаточно sin α ≠ 0","Достаточно cos α ≠ 0","При любом α"],"Нужны оба ненулевых знаменателя: cos α у тангенса и sin α у котангенса.");
+d("При каком угле существует tg α · ctg α?",["45°","0°","90°","180°"],"При 45° синус и косинус не равны нулю. При 0° и 180° равен нулю синус, при 90° — косинус.");
+d("При каком угле нельзя использовать 1 + tg² α = 1 / cos² α?",["270°","0°","45°","180°"],"cos 270° = 0; на ноль делить нельзя. В трёх остальных углах косинус ненулевой.");
+d("При каком угле нельзя использовать 1 + ctg² α = 1 / sin² α?",["180°","90°","45°","270°"],"sin 180° = 0; делить на sin² α в этой точке нельзя.");
+d("Верно ли sin² α + cos² α = 1 при α = 90°?",["Да: 1 + 0 = 1","Нет: cos α = 0","Нет: sin α = 0","Нет: при 90° сумма равна 0"],"В основном тождестве нет деления, оно верно и на осях окружности.");
+d("Если cos α = 0, то что верно?",["ctg α = 0, а 1 / ctg α не определено","tg α = 0, а 1 / tg α = 0","Обе дроби из условий определены","ctg α не определён, а tg α = 1"],"При cos α = 0 синус равен 1 или −1. Поэтому ctg α = 0 / sin α = 0, а 1 / 0 не существует.");
+const $=id=>document.getElementById(id);
+const modes=[...document.querySelectorAll("[data-mode]")];
+const storage="praktikum.trig.identities.v1";
+let saved={}; try{saved=JSON.parse(localStorage.getItem(storage)||"{}")||{}}catch{}
+const errors=new Set((Array.isArray(saved.errors)?saved.errors:[]).filter(id=>bank.some(c=>c.id===id)));
+let mode="mix",round=[],i=0,score=0,streak=0,best=Number.isSafeInteger(saved.best)?Math.max(0,saved.best):0,locked=true;
+const shuffle=items=>{const a=[...items];for(let j=a.length-1;j>0;j--){const k=Math.floor(Math.random()*(j+1));[a[j],a[k]]=[a[k],a[j]]}return a};
+const save=()=>{try{localStorage.setItem(storage,JSON.stringify({errors:[...errors],best}))}catch{}};
+function labels(){
+ $("errors").textContent=errors.size?"Мои ошибки · "+errors.size:"Мои ошибки";$("errors").disabled=!errors.size;
+ $("retry").disabled=!errors.size; modes.forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mode===mode)));
+}
+function status(){ $("meter").textContent="Ход "+Math.min(i+1,round.length)+" из "+round.length+" · верно "+score+" · серия "+streak; }
+function start(pick,focus){
+ if(pick==="errors"&&!errors.size)pick="mix";
+ mode=pick;const pool=bank.filter(c=>pick==="mix"|| (pick==="errors"?errors.has(c.id):c.mode===pick));
+ round=shuffle(pool).slice(0,6);i=score=streak=0;
+ $("finish").hidden=true;$("round").hidden=false;labels();draw(focus);
+}
+function draw(focus){
+ const c=round[i];locked=false; status();$("next").hidden=true;$("feedback").textContent="";
+ $("prompt").textContent=c.q;$("choices").replaceChildren();
+ shuffle(c.choices.map((text,j)=>({text,j}))).forEach(({text,j})=>{
+  const button=document.createElement("button");button.className="btn";button.type="button";button.textContent=text;button.dataset.option=j;
+  button.addEventListener("click",()=>answer(j,button));$("choices").append(button);
+ });
+ if(focus)$("prompt").focus({preventScroll:true});
+}
+function answer(j,pressed){
+ if(locked)return;locked=true;const c=round[i],right=j===0;
+ if(right){score++;streak++;best=Math.max(best,streak);errors.delete(c.id)}else{streak=0;errors.add(c.id)}
+ for(const b of $("choices").children){
+  if(Number(b.dataset.option)===0)b.dataset.mark="right";else if(b===pressed)b.dataset.mark="wrong";
+  b.setAttribute("aria-disabled","true");
+ }
+ $("feedback").textContent=(right?"Верно! ":"Ответ: "+c.choices[0]+". ")+c.why;
+ $("next").textContent=i+1===round.length?"Итог":"Дальше";$("next").hidden=false;
+ save(); labels();status();
+}
+$("next").addEventListener("click",()=>{
+ if(!locked)return;
+ if(++i<round.length){draw(true);return}
+ $("round").hidden=true;$("finish").hidden=false;
+ $("result").textContent=score===round.length?"Чистый раунд!":"Раунд завершён";
+ $("finaltext").textContent="Верно: "+score+" из "+round.length+". Лучшая серия: "+best+".";
+ $("result").focus({preventScroll:true});
+});
+$("again").addEventListener("click",()=>start(mode,true));
+$("retry").addEventListener("click",()=>start("errors",true));
+modes.forEach(button=>button.addEventListener("click",()=>start(button.dataset.mode,true)));
+start("mix",false);
+</script></body></html>
