@@ -2,6 +2,24 @@
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101211"><title>ЕГЭ по номерам · Русский · Практикум</title><link rel="stylesheet" href="../study.css">
 <style>
 .ege-nav,.ege-stats{display:flex;flex-wrap:wrap;gap:.55rem;align-items:center;margin:0 0 1rem}.ege-nav .btn{min-height:44px}.ege-map{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:.6rem;margin:0 0 1.3rem}.ege-map button{text-align:left;min-height:74px;padding:.65rem .75rem;line-height:1.35;white-space:normal}.ege-map .no{font-weight:bold;margin-right:.45rem}.ege-map .count{display:block;font-size:.81rem;opacity:.82;margin-top:.25rem}.ege-stats .pill{border:1px solid currentColor;border-radius:20px;padding:.2rem .55rem;font-size:.87rem}.ege-feedback{min-height:3.1em;padding:.6rem .8rem;border-left:3px solid transparent;margin-bottom:.75rem}.ege-feedback[data-outcome="right"]{border-color:#84e4ac}.ege-feedback[data-outcome="wrong"]{border-color:#ffae91}.ege-choices{display:grid;gap:.55rem;margin-top:.8rem}.ege-choices button{min-height:50px;justify-content:flex-start;text-align:left;white-space:normal;line-height:1.35}.ege-choices button[data-state="right"]{outline:2px solid #84e4ac}.ege-choices button[data-state="wrong"]{outline:2px solid #ffae91}.ege-choices button:disabled{opacity:1;cursor:default}.ege-choices button:focus-visible,.ege-nav button:focus-visible,.ege-map button:focus-visible{outline:2px solid #d5f8ff;outline-offset:3px}.ege-footer{margin-top:1.5rem}.ege-jump{scroll-margin-top:1.5rem}.ege[hidden],.ege button[hidden],.ege section[hidden],.ege div[hidden],.ege a[hidden]{display:none!important}.ege-prompt{line-height:1.45;overflow-wrap:anywhere}
+
+/* Number, title and progress are separate grid cells; a long title never squeezes the badge. */
+.ege-map{display:block;margin:0 0 1.3rem}
+.ege-group{margin:0 0 1.45rem}
+.ege-group h3{margin:0 0 .45rem;font-size:.86rem;color:var(--muted);font-weight:680;letter-spacing:.025em}
+.ege-group-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+.ege-map .number-card{display:grid;grid-template-columns:2.9rem minmax(0,1fr);grid-template-areas:"badge title" "badge progress";gap:.2rem .65rem;align-items:center;align-content:center;min-height:64px;width:100%;padding:.55rem .65rem;background:var(--card);line-height:1.28;text-align:left;white-space:normal}
+.ege-map .no{grid-area:badge;display:grid;place-items:center;align-self:center;white-space:nowrap;margin:0;min-height:32px;border-radius:8px;background:#d3f98a14;color:var(--accent);font-size:.84rem;font-variant-numeric:tabular-nums}
+.ege-map .card-title{grid-area:title;min-width:0;font-size:.95rem;overflow-wrap:anywhere}
+.ege-map .count{grid-area:progress;display:flex;align-items:center;gap:.45rem;margin:0;color:var(--muted);font-size:.77rem;font-weight:600;opacity:1}
+.ege-map .card-bar{display:inline-flex;flex:none;gap:2px}
+.ege-map .card-bar i{width:7px;height:4px;background:var(--line);border-radius:1px}
+.ege-map .card-bar i.is-done{background:var(--accent)}
+.ege-feedback:empty{display:none;margin:0}
+.ege #next{width:100%;min-height:48px}
+.ege #menu h2{margin-bottom:.2rem}
+.ege #menu h2+.mini{margin-top:0}
+@media(max-width:670px){.ege-group-grid{grid-template-columns:minmax(0,1fr)}.ege .tabs a{padding:.4rem .65rem}.ege #menu .ege-nav .btn.primary{flex:1 1 11rem}.ege .ege-nav .btn{line-height:1.25}.ege #play .ege-nav{margin-bottom:.65rem}}
 </style></head>
 <body class="ru"><header class="mast"><a class="logo" href="../">практикум<i>.</i></a><nav class="subjects" aria-label="Предметы"><a href="./" aria-current="true">Русский</a><a href="../math/">Математика</a><a href="../linux/">Linux</a><a href="../python/">Python</a></nav></header>
 <main class="shell ege"><div class="hero"><div class="eyebrow">РУССКИЙ ЯЗЫК · ЕГЭ</div><h1>ЕГЭ по номерам</h1><p>Одна карточка — один навык. Выбери ответ касанием и сразу узнай почему. Не нужно ничего писать или считать на бумаге.</p></div>
@@ -46,12 +64,20 @@ function renderMenu(reset=true){
   if(reset){go("");focus($("mix"));}
   updateButtons();
   const map=$("map");map.replaceChildren();
-  titles.forEach((title,i)=>{
-    const n=i+1,b=document.createElement("button"),label=document.createElement("b"),done=document.createElement("span");
-    b.className="btn";b.type="button";label.className="no";label.textContent="№ "+n;
-    done.className="count";done.textContent=cards.filter(c=>c.n===n&&history.seen.has(c.id)).length+" из 5 пройдено";
-    b.append(label,document.createTextNode(title),done);b.addEventListener("click",()=>start(n));map.append(b)
-  });
+  const groups=[[1,3,"Работа с текстом"],[4,8,"Нормы языка"],[9,15,"Орфография"],[16,21,"Пунктуация"],[22,27,"Анализ текста и сочинение"]];
+  for(const [first,last,name] of groups){
+    const group=document.createElement("section"),heading=document.createElement("h3"),grid=document.createElement("div");
+    group.className="ege-group";heading.textContent=name;grid.className="ege-group-grid";group.append(heading,grid);map.append(group);
+    for(let n=first;n<=last;n++){
+      const b=document.createElement("button"),label=document.createElement("b"),title=document.createElement("span"),done=document.createElement("span"),bar=document.createElement("span"),counter=document.createElement("span");
+      b.className="btn number-card";b.type="button";label.className="no";label.textContent="№ "+n;
+      title.className="card-title";title.textContent=titles[n-1];
+      const pool=cards.filter(c=>c.n===n),seen=pool.filter(c=>history.seen.has(c.id)).length;
+      done.className="count";bar.className="card-bar";bar.setAttribute("aria-hidden","true");counter.textContent=seen+" из "+pool.length+" пройдено";
+      for(let j=0;j<pool.length;j++){const mark=document.createElement("i");if(j<seen)mark.className="is-done";bar.append(mark);}
+      done.append(bar,counter);b.append(label,title,done);b.addEventListener("click",()=>start(n));grid.append(b);
+    }
+  }
 }
 function start(nextMode){
  const pool=nextMode==="errors"?cards.filter(c=>history.errors.has(c.id)):nextMode==="mix"?cards:cards.filter(c=>c.n===nextMode);
