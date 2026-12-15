@@ -1,5 +1,5 @@
 'use strict';
-const topics={all:'Все темы',paths:'Навигация и пути',files:'Файлы и папки',text:'Чтение и сравнение текста',search:'Поиск и шаблоны',vars:'Переменные и вычисления',pipes:'Конвейеры и условия',rights:'Права и ссылки'};
+const topics={all:'Все темы',commands:'Что делает команда?',paths:'Навигация и пути',files:'Файлы и папки',text:'Чтение и сравнение текста',search:'Поиск и шаблоны',vars:'Переменные и вычисления',pipes:'Конвейеры и условия',rights:'Права и ссылки'};
 const oldRules={
  "o0": "ls показывает имена в текущем каталоге, если путь не указан.",
  "o1": "-r в ls переворачивает порядок сортировки. Заглавная -R означает рекурсивный обход.",
@@ -137,7 +137,10 @@ const outputCards={
 const $=id=>document.getElementById('metro-'+id);
 const raw=(window.LINUX_OLD||[]).map(([topic,q,a,concept,id])=>({topic,q,a,concept,id,why:oldRules[id],...outputCards[id]}));
 const extra=(window.LINUX_EXTRA||[]).map(([topic,q,a,wrong,why],i)=>({topic,q,a,wrong,why,id:'m'+i}));
-const bank=[...raw,...extra],valid=new Set(bank.map(q=>q.id));
+const commands=(window.LINUX_COMMANDS||[]).map(([rule,cmd,a,b,c,d,why,context])=>({
+ topic:'commands',q:'Что делает эта команда?',cmd,a,wrong:[b,c,d],why,rule,context,id:'cmd:'+cmd
+}));
+const bank=[...raw,...extra,...commands],valid=new Set(bank.map(q=>q.id));
 const key='praktikum-linux-metro-v1';
 function read(){try{const p=JSON.parse(localStorage.getItem(key));if(p&&Array.isArray(p.wrong)&&Number.isSafeInteger(p.total)&&Number.isSafeInteger(p.correct)){return {...p,wrong:[...new Set(p.wrong.filter(id=>valid.has(id)))]}}}catch{}return {wrong:[],total:0,correct:0}}
 const state=read(), params=new URLSearchParams(location.search);
@@ -171,9 +174,12 @@ function render(){
  const old=current?.id,eligible=pool(),ids=new Set(eligible.map(q=>q.id));deck=deck.filter(id=>ids.has(id));
  if(!deck.length){deck=shuffle([...ids]);if(deck.length>1&&deck[0]===old)[deck[0],deck[1]]=[deck[1],deck[0]]}
  const nextId=deck.shift();current=bank.find(q=>q.id===nextId);answered=false;$('next').hidden=true;$('feedback').textContent='';$('note').hidden=true;$('explanation').textContent='';$('options').replaceChildren();meter();
- $('rule').href='theory.html'+((current?.topic||topic)!=='all'?'#'+(current?.topic||topic):'');
- $('advanced').href='train.html'+(topic==='all'?'':'?topic='+topic);
- $('kind').textContent=current?'Выбери один вариант.':'';
+ const rule=current?.rule||current?.topic||topic;
+ $('rule').href='theory.html'+(['all','commands'].includes(rule)?'':'#'+rule);
+ $('advanced').href='train.html'+(['all','commands'].includes(topic)?'':'?topic='+topic);
+ $('command').hidden=!current?.cmd;
+ $('command').firstElementChild.textContent=current?.cmd||'';
+ $('kind').textContent=current?(current.context||'Выбери один вариант.'):'';
  $('question').textContent=current?.q||(errorMode?'Здесь пока нет ошибок':'В этой теме пока нет заданий');
  if(!current)return;
  for(const v of choices(current)){const b=document.createElement('button');b.type='button';b.className='btn';b.textContent=v;b.onclick=()=>choose(v);$('options').append(b)}
