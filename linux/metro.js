@@ -1,5 +1,5 @@
 'use strict';
-const topics={all:'Все темы',commands:'Что делает команда?',paths:'Навигация и пути',files:'Файлы и папки',text:'Чтение и сравнение текста',search:'Поиск и шаблоны',vars:'Переменные и вычисления',pipes:'Конвейеры и условия',rights:'Права и ссылки'};
+const topics={all:'Все темы',commands:'Что делает команда?',flags:'Флаги команд',paths:'Навигация и пути',files:'Файлы и папки',text:'Чтение и сравнение текста',search:'Поиск и шаблоны',vars:'Переменные и вычисления',pipes:'Конвейеры и условия',rights:'Права и ссылки'};
 const oldRules={
  "o0": "ls показывает имена в текущем каталоге, если путь не указан.",
  "o1": "-r в ls переворачивает порядок сортировки. Заглавная -R означает рекурсивный обход.",
@@ -140,17 +140,29 @@ const extra=(window.LINUX_EXTRA||[]).map(([topic,q,a,wrong,why],i)=>({topic,q,a,
 const commands=(window.LINUX_COMMANDS||[]).map(([rule,cmd,a,b,c,d,why,context])=>({
  topic:'commands',q:'Что делает эта команда?',cmd,a,wrong:[b,c,d],why,rule,context,id:'cmd:'+cmd
 }));
-const bank=[...raw,...extra,...commands],valid=new Set(bank.map(q=>q.id));
+const flags=(window.LINUX_FLAGS||[]).map(([group,utility,flag,a,why])=>({
+ topic:'flags',q:'Что делает этот флаг?',cmd:utility+' '+flag,a,why,group,utility,flag,rule:'flags',id:'flag:'+utility+' '+flag
+}));
+const utilities=[...new Set(flags.map(q=>q.utility))].sort();
+const bank=[...raw,...extra,...commands,...flags],valid=new Set(bank.map(q=>q.id));
 const key='praktikum-linux-metro-v1';
 function read(){try{const p=JSON.parse(localStorage.getItem(key));if(p&&Array.isArray(p.wrong)&&Number.isSafeInteger(p.total)&&Number.isSafeInteger(p.correct)){return {...p,wrong:[...new Set(p.wrong.filter(id=>valid.has(id)))]}}}catch{}return {wrong:[],total:0,correct:0}}
 const state=read(), params=new URLSearchParams(location.search);
 let topic=Object.hasOwn(topics,params.get('topic'))?params.get('topic'):'all',errorMode=params.get('errors')==='1',deck=[],current=null,answered=false;
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-const topicPool=()=>bank.filter(q=>topic==='all'||q.topic===topic);
+let utility=utilities.includes(params.get('utility'))?params.get('utility'):'';
+const topicPool=()=>bank.filter(q=>topic==='all'||q.topic===topic&&(topic!=='flags'||!utility||q.utility===utility));
 const pool=()=>topicPool().filter(q=>!errorMode||state.wrong.includes(q.id));
 const command=s=>s.split(/\s+/)[0];
 function choices(q){
  if(q.wrong)return shuffle([q.a,...q.wrong]);
+ if(q.topic==='flags'){
+  const overlap={cp:['-r','-a','-p'],tail:['-f','-F']};
+  const family=overlap[q.utility]||[];
+  const close=flags.filter(x=>x.utility===q.utility&&x.flag!==q.flag&&!(family.includes(x.flag)&&family.includes(q.flag)));
+  const fillers=['Выводит текущую дату','Показывает имя вошедшего пользователя','Печатает путь к Bash','Меняет часовой пояс системы'];
+  return shuffle([q.a,...new Set([...shuffle(close.map(x=>x.a)),...shuffle(fillers)].filter(a=>a!==q.a))].slice(0,4));
+ }
  const others=raw.filter(t=>t.concept===q.concept&&t.a!==q.a&&(q.concept||command(t.a)!==command(q.a))&&!([q.a,t.a].every(x=>x==='cd'||x==='cd ~')));
  const c=shuffle(others.filter(x=>x.topic===q.topic)).concat(shuffle(others.filter(x=>x.topic!==q.topic)));
  return shuffle([q.a,...[...new Set(c.map(x=>x.a))].slice(0,3)]);
@@ -176,7 +188,9 @@ function render(){
  const nextId=deck.shift();current=bank.find(q=>q.id===nextId);answered=false;$('next').hidden=true;$('feedback').textContent='';$('note').hidden=true;$('explanation').textContent='';$('options').replaceChildren();meter();
  const rule=current?.rule||current?.topic||topic;
  $('rule').href='theory.html'+(['all','commands'].includes(rule)?'':'#'+rule);
- $('advanced').href='train.html'+(['all','commands'].includes(topic)?'':'?topic='+topic);
+ $('advanced').href='train.html'+(['all','commands','flags'].includes(topic)?'':'?topic='+topic);
+ $('utility-field').hidden=topic!=='flags';
+ $('rule').textContent=rule==='flags'?'К справочнику':'К теории';
  $('command').hidden=!current?.cmd;
  $('command').firstElementChild.textContent=current?.cmd||'';
  $('kind').textContent=current?(current.context||'Выбери один вариант.'):'';
@@ -186,8 +200,12 @@ function render(){
 }
 for(const [id,title] of Object.entries(topics))$('topic').add(new Option(title,id));
 $('topic').value=topic;
-function switchMode(){const p=new URLSearchParams();if(topic!=='all')p.set('topic',topic);if(errorMode)p.set('errors','1');history.replaceState(null,'',location.pathname+(p.size?'?'+p:''));deck=[];render()}
+$('utility').add(new Option('Все команды',''));
+for(const name of utilities)$('utility').add(new Option(name,name));
+$('utility').value=utility;
+function switchMode(){const p=new URLSearchParams();if(topic!=='all')p.set('topic',topic);if(topic==='flags'&&utility)p.set('utility',utility);if(errorMode)p.set('errors','1');history.replaceState(null,'',location.pathname+(p.size?'?'+p:''));deck=[];render()}
 $('topic').onchange=e=>{topic=e.target.value;switchMode()};$('errors').onclick=()=>{errorMode=!errorMode;switchMode()};
+$('utility').onchange=e=>{utility=e.target.value;switchMode()};
 $('next').onclick=()=>{render();$('question').focus({preventScroll:true});if($('question').getBoundingClientRect().top<8)$('question').scrollIntoView({block:'start'})};
 document.addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey||e.repeat||e.target instanceof Element&&e.target.closest('select, input'))return;if(!answered&&/^[1-4]$/.test(e.key))$('options').children[Number(e.key)-1]?.click();else if(answered&&e.key==='Enter'&&!(e.target instanceof Element&&e.target.closest('button,a'))){e.preventDefault();$('next').click()}});
 render();
