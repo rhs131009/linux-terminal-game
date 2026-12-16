@@ -3,3 +3,6 @@
 .question mark{background:#d3f98a;color:#142015;border-radius:.2em;padding:0 .15em}
 
 @media(min-width:850px){.home-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* Choose another subject on the Practicum home page. */
+body:is(.ru,.math,.linux) .mast .subjects > a:not([aria-current]){display:none}
